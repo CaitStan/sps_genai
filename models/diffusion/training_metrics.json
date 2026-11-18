@@ -1,0 +1,76 @@
+{
+  "model": "diffusion",
+  "training_examples": 50000,
+  "seed": 42,
+  "epochs_completed": 12,
+  "batch_size": 128,
+  "device": "mps",
+  "learning_rate": 0.0002,
+  "diffusion_steps": 100,
+  "ema_decay": 0.995,
+  "langevin_training_steps": null,
+  "elapsed_seconds": 1007.035023542121,
+  "history": [
+    {
+      "epoch": 1,
+      "examples": 50000,
+      "loss": 0.2130714078450203
+    },
+    {
+      "epoch": 2,
+      "examples": 50000,
+      "loss": 0.09884544462680817
+    },
+    {
+      "epoch": 3,
+      "examples": 50000,
+      "loss": 0.08608669440507889
+    },
+    {
+      "epoch": 4,
+      "examples": 50000,
+      "loss": 0.07899799529552459
+    },
+    {
+      "epoch": 5,
+      "examples": 50000,
+      "loss": 0.0756276447558403
+    },
+    {
+      "epoch": 6,
+      "examples": 50000,
+      "loss": 0.07309828927993775
+    },
+    {
+      "epoch": 7,
+      "examples": 50000,
+      "loss": 0.07092901972532273
+    },
+    {
+      "epoch": 8,
+      "examples": 50000,
+      "loss": 0.06967073124170303
+    },
+    {
+      "epoch": 9,
+      "examples": 50000,
+      "loss": 0.06827322402000427
+    },
+    {
+      "epoch": 10,
+      "examples": 50000,
+      "loss": 0.06820800679683685
+    },
+    {
+      "epoch": 11,
+      "examples": 50000,
+      "loss": 0.06753059935092925
+    },
+    {
+      "epoch": 12,
+      "examples": 50000,
+      "loss": 0.0660439445400238
+    }
+  ],
+  "note": "Final epoch checkpoint; diffusion weights use EMA. Loss is not image-quality accuracy."
+}

@@ -1,0 +1,72 @@
+{
+  "model": "energy",
+  "training_examples": 50000,
+  "seed": 42,
+  "epochs_completed": 8,
+  "batch_size": 128,
+  "device": "mps",
+  "learning_rate": 0.0001,
+  "diffusion_steps": 100,
+  "ema_decay": null,
+  "langevin_training_steps": 20,
+  "elapsed_seconds": 426.4806239171885,
+  "history": [
+    {
+      "epoch": 1,
+      "examples": 50000,
+      "loss": -0.005243635079264641,
+      "real_energy": -0.020117156799174845,
+      "sampled_energy": -0.010385342538058758
+    },
+    {
+      "epoch": 2,
+      "examples": 50000,
+      "loss": -0.003040143972039223,
+      "real_energy": -0.013098582875877618,
+      "sampled_energy": -0.0075710811191797255
+    },
+    {
+      "epoch": 3,
+      "examples": 50000,
+      "loss": -0.0025050630165636537,
+      "real_energy": -0.005380833581238985,
+      "sampled_energy": -0.001875608069896698
+    },
+    {
+      "epoch": 4,
+      "examples": 50000,
+      "loss": -0.001051593965664506,
+      "real_energy": 0.0010416270587593316,
+      "sampled_energy": 0.0027102857302874327
+    },
+    {
+      "epoch": 5,
+      "examples": 50000,
+      "loss": -0.0012301421121507883,
+      "real_energy": -0.000457306946888566,
+      "sampled_energy": 0.0012399083168804646
+    },
+    {
+      "epoch": 6,
+      "examples": 50000,
+      "loss": -0.0008329323071613908,
+      "real_energy": -0.00011074396386742592,
+      "sampled_energy": 0.0011705958737432956
+    },
+    {
+      "epoch": 7,
+      "examples": 50000,
+      "loss": -0.0005087096064165234,
+      "real_energy": 0.00043269813545048234,
+      "sampled_energy": 0.0013576049637794494
+    },
+    {
+      "epoch": 8,
+      "examples": 50000,
+      "loss": -0.0004992987844347953,
+      "real_energy": 0.0004282641237974167,
+      "sampled_energy": 0.0013586695411801338
+    }
+  ],
+  "note": "Final epoch checkpoint; diffusion weights use EMA. Loss is not image-quality accuracy."
+}

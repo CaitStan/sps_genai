@@ -23,12 +23,15 @@ RUN python -m pip install --no-cache-dir -r requirements-docker.txt \
 COPY main.py docker_smoke_test.py ./
 COPY cnn_assignment/ ./cnn_assignment/
 COPY gan_assignment/ ./gan_assignment/
+COPY generative_assignment/ ./generative_assignment/
 COPY helper_lib/ ./helper_lib/
 COPY models/cifar10_cnn.pt models/example_cifar10.png ./models/
 COPY models/gan/mnist_gan.pt ./models/gan/
+COPY models/diffusion/cifar10.pt ./models/diffusion/
+COPY models/energy/cifar10.pt ./models/energy/
 
 # Verify bundled model files and the old embedding dependency during the build.
-RUN python -c "import main; from cnn_assignment.api import load_model, checkpoint_path; from gan_assignment.api import load_generator, checkpoint_path as gan_path; load_model(str(checkpoint_path())); load_generator(str(gan_path())); print('All bundled models load successfully')" \
+RUN python -c "import main; from cnn_assignment.api import load_model, checkpoint_path; from gan_assignment.api import load_generator, checkpoint_path as gan_path; from generative_assignment.api import load_model as load_new, checkpoint_path as new_path; load_model(str(checkpoint_path())); load_generator(str(gan_path())); [load_new(k,str(new_path(k))) for k in ('diffusion','energy')]; print('All bundled models load successfully')" \
     && useradd --create-home --uid 10001 appuser
 USER appuser
 EXPOSE 8000

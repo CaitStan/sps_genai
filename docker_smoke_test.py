@@ -23,6 +23,12 @@ def main():
     assert headers.get_content_type() == "image/png" and image[:8] == b"\x89PNG\r\n\x1a\n"
     assert struct.unpack(">II", image[16:24]) == (968, 248)
     assert get("/gan/generate?num_samples=16&seed=42")[1] == image
+    for kind in ["diffusion", "energy"]:
+        assert json.loads(get(f"/{kind}/health")[1])["checkpoint_exists"]
+        headers, generated = get(f"/{kind}/generate?num_samples=1&seed=42")
+        assert headers.get_content_type() == "image/png" and generated[:8] == b"\x89PNG\r\n\x1a\n"
+        assert struct.unpack(">II", generated[16:24]) == (128, 128)
+        assert get(f"/{kind}/generate?num_samples=1&seed=42")[1] == generated
     boundary = "assignment-docker-check"
     sample = Path(__file__).parent / "models" / "example_cifar10.png"
     body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"cat.png\"\r\n"
@@ -33,9 +39,10 @@ def main():
         prediction = json.load(response)
     assert prediction["class_name"] == "cat"
     paths = json.loads(get("/openapi.json")[1])["paths"]
-    assert all(p in paths for p in ["/", "/embedding", "/cnn/health", "/cnn/predict", "/gan/health", "/gan/generate"])
+    assert all(p in paths for p in ["/", "/embedding", "/cnn/health", "/cnn/predict", "/gan/health", "/gan/generate",
+                                   "/diffusion/health", "/diffusion/generate", "/energy/health", "/energy/generate"])
     assert get("/docs")[0].get_content_type() == "text/html"
-    print("PASS: Docker HTTP server, docs, original embedding, CNN prediction, GAN PNG generation, repeatable seed, and all six routes.")
+    print("PASS: Docker HTTP server, docs, embedding, CNN, GAN, diffusion, energy generation, repeatable seeds, and all ten routes.")
 
 
 if __name__ == "__main__":

@@ -69,4 +69,7 @@ def get_model(model_name):
     if name == "CNN":
         from cnn_assignment.model import AssignmentCNN
         return AssignmentCNN()
-    raise ValueError(f"Unknown model {model_name!r}. Available models: GAN, CNN")
+    if name in {"DIFFUSION", "ENERGY"}:
+        from generative_assignment.models import DiffusionUNet, EnergyModel
+        return DiffusionUNet() if name == "DIFFUSION" else EnergyModel()
+    raise ValueError(f"Unknown model {model_name!r}. Available models: GAN, CNN, DIFFUSION, ENERGY")

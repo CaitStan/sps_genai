@@ -7,6 +7,8 @@
 !cnn_assignment/*.py
 !gan_assignment/
 !gan_assignment/*.py
+!generative_assignment/
+!generative_assignment/*.py
 !helper_lib/
 !helper_lib/*.py
 !models/
@@ -14,3 +16,7 @@
 !models/example_cifar10.png
 !models/gan/
 !models/gan/mnist_gan.pt
+!models/diffusion/
+!models/diffusion/cifar10.pt
+!models/energy/
+!models/energy/cifar10.pt
