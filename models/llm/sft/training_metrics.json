@@ -1,0 +1,30 @@
+{
+  "stage": "sft",
+  "base_model": "openai-community/gpt2",
+  "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "seed": 42,
+  "device": "mps",
+  "train_count": 512,
+  "test_count": 64,
+  "data_sha256": "f7d531d69d82bede231e93e48ff7efa880009c9c6a120c7a3a265b4cad60be13",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.492093838751316,
+      "validation_loss": 2.2676682280249385
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.3199912048876286,
+      "validation_loss": 2.2035685775270424
+    },
+    {
+      "epoch": 3,
+      "train_loss": 2.2431836863979697,
+      "validation_loss": 2.169663297603408
+    }
+  ],
+  "initial_validation_loss": 2.5689393142141013,
+  "method": "Supervised next-token cross-entropy on answer tokens; question/padding labels masked; LoRA rank 8",
+  "elapsed_seconds": 106.73276591300964
+}

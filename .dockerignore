@@ -20,3 +20,8 @@
 !models/diffusion/cifar10.pt
 !models/energy/
 !models/energy/cifar10.pt
+
+!llm_assignment/
+!llm_assignment/*.py
+!models/llm/
+!models/llm/**

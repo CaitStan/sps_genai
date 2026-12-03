@@ -15,12 +15,15 @@ docker compose exec -T api python docker_smoke_test.py
 
 Open http://localhost:8000/docs or
 http://localhost:8000/gan/generate?num_samples=16&seed=42 .
-The image includes the trained CNN, GAN, diffusion and energy models, plus the spaCy language model.
+The image includes the trained CNN, GAN, diffusion and energy models, GPT-2 with
+both SFT/RL adapters, and the spaCy language model. GPT-2 is downloaded during
+the first build; no model download is needed at runtime.
 No host Python, GPU, training, or separate model download is needed. The first
 build downloads dependencies and the language model, so allow several minutes.
 The API binds to `0.0.0.0:8000` inside the container and publishes port 8000.
 The Docker smoke test queries the actual server, including the original embedding
-route, CNN prediction, GAN generation, diffusion generation, and energy-based generation.
+route, CNN prediction, GAN generation, diffusion generation, energy-based generation,
+and GPT-2 text generation with both trained adapters.
 Stop it with `docker compose down`.
 Set `PORT` if host port 8000 is occupied. Docker uses CPU inference on either
 supported Linux ARM64 or AMD64 hosts; the image builds for the host architecture.
@@ -105,3 +108,106 @@ weights. `DIFFUSION_MODEL_PATH` and `ENERGY_MODEL_PATH` override checkpoint path
 Implementation references: [DDPM scheduler](https://huggingface.co/docs/diffusers/en/api/schedulers/ddpm),
 [energy-based model training tutorial](https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial8/Deep_Energy_Models.html),
 and [PyTorch autograd](https://docs.pytorch.org/docs/stable/autograd.html).
+
+## Module 9 and Assignment 5: GPT-2 fine-tuning and RL
+
+`POST /generate_with_llm` uses `openai-community/gpt2` with a trained LoRA adapter.
+The Module 9 prerequisite is included: supervised fine-tuning on a fixed Nectar
+subset (512 training and 64 held-out examples). The Assignment 5 stage continues
+from that adapter using reinforcement learning to favor this format:
+
+> A single-line answer of at least four words ending with a period.
+
+The endpoint returns the decoded model continuation directly. It does not insert
+a period, wrap the answer in a template, or retry until a compliant answer is found.
+`format_ok` reports whether the actual output satisfies the rule; compliance is
+learned and is not guaranteed. This small GPT-2 model can repeat itself or give
+incorrect answers. Formatting reward does not measure factual correctness.
+
+### Run with Docker
+
+```bash
+docker compose up --build -d --wait
+docker compose exec -T api python docker_smoke_test.py
+curl -X POST http://localhost:8000/generate_with_llm \
+  -H 'Content-Type: application/json' \
+  -d '{"start_word":"Why is the sky blue?","length":32,"stage":"rl"}'
+```
+
+Use `stage: "sft"` to compare the Module 9 model before RL. `start_word` is the
+class activity's field name, but accepts a whole question. `length` is the maximum
+number of new tokens (8-96), not a word count. The default is 32. `/llm/health`
+checks whether the two adapters exist. `/docs` exposes both new routes.
+All previously implemented embedding, CNN, GAN, diffusion and energy routes remain.
+The earlier Module 3/7 text-generation endpoints were not present in this repository;
+this change adds the Module 9 endpoint without inventing replacements for them.
+
+The first Docker build downloads the pinned public GPT-2 base weights (about 500 MB)
+and other dependencies, so internet access is needed during the build. The two
+small trained adapters are committed here. Inference runs on CPU, offline, with no
+API key or retraining. The base model is pinned to revision
+`607a30d783dfa663caf39e06633721c8d4cfcd7e`; adapters are not standalone models.
+
+### Reproduce training
+
+```bash
+uv sync --extra test
+uv run python -m llm_assignment.train --stage sft --epochs 3
+uv run python -m llm_assignment.train --stage rl --updates 400 --eval-count 32 --eval-offset 32 --learning-rate 0.0003 --kl-weight 0.005
+uv run python verify_assignment5.py
+```
+
+Training chooses Apple MPS, CUDA or CPU automatically; use `--device cpu` to override.
+The fixed subset is `training_data/nectar_subset.json`. It contains single-turn,
+`good_natured` Nectar records with question lengths of 10-350 characters and the
+lowest-rank answer per question. Questions are deduplicated before a seed-42 split.
+This is a small classroom experiment, not full-dataset training. To redownload a
+subset, run `python -m llm_assignment.prepare_data`; dataset-viewer ordering can
+change, so use the committed snapshot for the recorded run. The SHA256 is recorded
+in each model's training metrics. The 64-row test split is never used for updates.
+
+SFT uses answer-only next-token cross-entropy, masking prompt and padding labels,
+sequence length 128, batch size 4, AdamW learning rate 0.0003, and LoRA rank 8,
+alpha 16, dropout 0, targeting GPT-2 attention/projection layers. Answers that exceed
+the token budget are truncated. Validation loss covers all 64 held-out examples.
+
+RL uses on-policy REINFORCE with four sampled continuations per training question,
+a leave-one-out reward baseline, learning rate 0.0003, gradient clipping at 1,
+and a sampled log-probability-ratio cost against the frozen SFT model (weight 0.005).
+Each rollout samples from the full policy distribution at temperature 1, with no
+forced tokens or top-k filtering. The loss sums log probabilities of generated
+actions, includes the first EOS action, and masks later padding. Its reward is
+0.5 for a terminal period, 0.25 for a single line, and 0.25 for at least four words;
+empty output gets zero. The reported exact success metric requires all three.
+Evaluation uses greedy decoding on a fixed held-out subset; training samples use
+stochastic decoding. Report both separately. See the saved metrics for results.
+
+The code separates data preparation, model loading, training, reward evaluation,
+and API handling in `llm_assignment/`. `models/llm/sft` and `models/llm/rl` hold
+adapter weights and actual training/evaluation logs. `verify_assignment5.py`
+checks reward boundaries, EOS masks, supervised labels, the policy-gradient sign,
+and API validation. The Docker smoke test also exercises real SFT/RL inference.
+
+Sources and licenses:
+- GPT-2 base model (MIT): https://huggingface.co/openai-community/gpt2
+- Nectar data (Apache-2.0): https://huggingface.co/datasets/berkeley-nest/Nectar
+- LoRA implementation: https://huggingface.co/docs/peft/en/package_reference/lora
+
+### Recorded results
+
+Supervised fine-tuning reduced answer-token validation loss from **2.568939 to
+2.169663** on the 64 held-out Nectar examples. An exploratory 100-update RL pilot
+improved format compliance from 2/32 to 4/32 on the first half of that split.
+The final run restarted from SFT with 400 updates, learning rate 0.0003, and KL
+weight 0.005. On the other 32 questions, greedy generation with at most 32 new
+tokens improved from **2/32 (6.25%) to 31/32 (96.875%)** format compliance.
+The pilot's questions were not reused for the final formatting evaluation;
+neither half was used for parameter updates. Both halves were included in the
+SFT validation loss above. These measurements were made on Apple MPS.
+
+The RL model often gives generic responses such as "This would be a good question."
+This illustrates reward optimization's limitation: it learned the requested
+format, but the reward does not ensure useful or correct answers. All 32 raw
+before/after responses, including the failure, are retained in the final metrics.
+Training environment versions are recorded in `models/llm/training_environment.json`.
+Exact retraining outputs may vary with hardware and library versions.

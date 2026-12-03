@@ -38,11 +38,22 @@ def main():
     with urllib.request.urlopen(request, timeout=60) as response:
         prediction = json.load(response)
     assert prediction["class_name"] == "cat"
+    assert json.loads(get('/llm/health')[1])['rl_adapter_exists']
+    for stage in ['sft', 'rl']:
+        request = urllib.request.Request(BASE + '/generate_with_llm',
+            data=json.dumps({'start_word':'Why is the sky blue?', 'length':32, 'stage':stage}).encode(),
+            headers={'Content-Type':'application/json'})
+        with urllib.request.urlopen(request, timeout=120) as response:
+            answer=json.load(response)
+        assert answer['stage']==stage and isinstance(answer['generated_text'],str) and answer['generated_text']
+        text=answer['generated_text'].strip()
+        expected=len(text.split())>=4 and text.endswith('.') and '\n' not in text and '\r' not in text
+        assert answer['format_ok']==expected
     paths = json.loads(get("/openapi.json")[1])["paths"]
     assert all(p in paths for p in ["/", "/embedding", "/cnn/health", "/cnn/predict", "/gan/health", "/gan/generate",
-                                   "/diffusion/health", "/diffusion/generate", "/energy/health", "/energy/generate"])
+                                   "/diffusion/health", "/diffusion/generate", "/energy/health", "/energy/generate", "/generate_with_llm", "/llm/health"])
     assert get("/docs")[0].get_content_type() == "text/html"
-    print("PASS: Docker HTTP server, docs, embedding, CNN, GAN, diffusion, energy generation, repeatable seeds, and all ten routes.")
+    print("PASS: Docker HTTP server, docs, embedding, CNN, GAN, diffusion, energy generation, repeatable seeds, GPT-2 SFT/RL generation, and all twelve routes.")
 
 
 if __name__ == "__main__":

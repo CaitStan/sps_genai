@@ -4,7 +4,10 @@ from cnn_assignment.api import router as cnn_router
 from gan_assignment.api import router as gan_router
 from generative_assignment.api import router as generative_router
 
+from llm_assignment.api import router as llm_router
+
 app = FastAPI()
+app.include_router(llm_router)
 app.include_router(cnn_router)
 app.include_router(gan_router)
 app.include_router(generative_router)

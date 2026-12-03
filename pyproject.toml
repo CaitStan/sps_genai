@@ -8,6 +8,9 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "transformers==4.57.1",
+    "peft==0.17.1",
+    "accelerate==1.11.0",
     "fastapi>=0.141.1",
     "spacy>=3.8.16",
     "uvicorn>=0.54.0",

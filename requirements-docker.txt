@@ -6,3 +6,7 @@ python-multipart==0.0.32
 Pillow==12.3.0
 matplotlib==3.11.2
 en-core-web-lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl
+
+transformers==4.57.1
+peft==0.17.1
+accelerate==1.11.0

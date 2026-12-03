@@ -1,0 +1,9 @@
+{
+  "packages": {
+    "torch": "2.15.0",
+    "transformers": "4.57.1",
+    "peft": "0.17.1",
+    "accelerate": "1.11.0"
+  },
+  "note": "Training used macOS MPS. Docker inference uses pinned CPU torch 2.14.1; exact retraining numbers can vary by hardware/version."
+}
