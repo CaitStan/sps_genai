@@ -3215,7 +3215,7 @@
   "eval_offset": 32,
   "arguments": {
     "stage": "rl",
-    "data": "/Users/caitlinstanton/Documents/Codex/2026-10-11/referenced-chatgpt-conversation-this-is-an/work/sps_genai/training_data/nectar_subset.json",
+    "data": "training_data/nectar_subset.json",
     "epochs": 3,
     "updates": 400,
     "device": "mps",
